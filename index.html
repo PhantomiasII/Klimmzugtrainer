@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Klimmzug-Coach</title>
+<style>
+:root{--bg:#f3f1ec;--fg:#1d2320;--mut:#66706b;--card:#fff;--line:#d9d6cd;--acc:#1f6f5c;--accfg:#fff;--warn:#b4531a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181a;--fg:#ecefed;--mut:#9aa6a0;--card:#1e2427;--line:#313a3e;--acc:#4cc2a1;--accfg:#08201a;--warn:#e8925a}}
+:root[data-theme="dark"]{--bg:#14181a;--fg:#ecefed;--mut:#9aa6a0;--card:#1e2427;--line:#313a3e;--acc:#4cc2a1;--accfg:#08201a;--warn:#e8925a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:16px 16px 90px}
+h1{font:800 28px/1.1 "Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:19px;margin:22px 0 8px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+button,select,input{font:inherit;color:inherit}
+button{border:0;border-radius:12px;padding:14px 16px;background:var(--card);border:1px solid var(--line);cursor:pointer;min-height:48px}
+button.pri{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:700;width:100%;font-size:18px}
+button.row{display:block;width:100%;text-align:left;margin:6px 0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+label{display:block;margin:12px 0 4px;font-weight:600}
+select,input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;border-radius:0;background:none;font-size:14px;padding:12px 4px}
+nav button.on{color:var(--acc);font-weight:700}
+.big{font:800 64px/1 "Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--acc)}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--line);font-size:13px}
+.warn{color:var(--warn)}
+details{margin:8px 0}summary{font-weight:700;cursor:pointer;padding:6px 0}
+.ov{text-align:center;padding:26px 14px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+var S={p:null,h:[]},V='home',run=null,tm=null,AC=null;
+try{var raw=localStorage.getItem('kz1');if(raw)S=JSON.parse(raw)}catch(e){}
+function save(){try{localStorage.setItem('kz1',JSON.stringify(S))}catch(e){}}
+var $=function(s){return document.querySelector(s)};
+var GRIPS={unter:'Untergriff (schmal, Handflächen zu dir)',neutral:'Neutralgriff (Handflächen zueinander)',ober:'Obergriff (schulterbreit)',weit:'Obergriff weit'};
+function beep(f,d){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function vib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
+function initPlan(m){return{neg:m<=1?{reps:3,sets:3,secs:5}:m<=3?{reps:3,sets:4,secs:5}:m<=6?{reps:4,sets:4,secs:5}:{reps:5,sets:4,secs:6},tech:{hang:m<3?15:25,assist:m<3?4:6},ok:0}}
+function nextType(){return S.h.length%2===0?'K':'T'}
+function isDeload(){var f=S.p.freq*3;return S.h.length>0&&(S.h.length+1)%f===0}
+function build(type,dl){
+ var p=S.p,m=p.max,rest=p.age>=50?150:120,st=[];
+ if(type==='K'){
+  var n=p.neg,sets=dl?Math.max(2,n.sets-1):n.sets;
+  if(m>=1){var tr=Math.max(1,Math.round(m*.6));for(var i=0;i<(m>2?2:1);i++)st.push({n:'Technik-Versuch',d:tr+' voller Klimmzug'+(tr>1?'e':'')+', sauber und ruhig. Nicht bis zum Versagen.',r:rest,t:0})}
+  for(var j=0;j<sets;j++)st.push({n:'Negative Klimmzüge',d:n.reps+' Wdh. · jeweils '+n.secs+' s langsam ablassen. Mit dem Hocker nach oben steigen.',r:rest,t:n.secs,k:'neg'})
+ }else{
+  var h=p.tech.hang,a=p.tech.assist,s=dl?2:3;
+  for(var i2=0;i2<s;i2++)st.push({n:'Aktives Hängen',d:h+' s hängen, Schultern weg von den Ohren ziehen.',r:90,t:h,k:'hang'});
+  for(var i3=0;i3<s;i3++)st.push({n:'Schulterblatt-Züge',d:'8 Wdh. Arme gestreckt, nur die Schulterblätter nach unten ziehen.',r:60,t:0});
+  for(var i4=0;i4<s;i4++)st.push({n:'Assistierte Klimmzüge',d:a+' Wdh. mit einem Fuß auf dem Hocker, nur so viel Hilfe wie nötig.',r:rest,t:0})
+ }
+ return st}
+function stopT(){if(tm){clearInterval(tm);tm=null}}
+function countdown(sec,label,done,skipOk){
+ stopT();var left=sec;var el=$('#ov');
+ function draw(){el.innerHTML='<div class="mut">'+label+'</div><div class="big">'+left+'</div><div class="bar"><i style="width:'+(100*(sec-left)/sec)+'%"></i></div>'+(skipOk?'<div class="g3" style="grid-template-columns:1fr 1fr"><button id="p30">+30 s</button><button id="sk">Überspringen</button></div>':'<button id="sk" class="row">Abbrechen</button>')}
+ draw();
+ function bind(){var s=$('#sk');if(s)s.onclick=function(){stopT();done(true)};var b=$('#p30');if(b)b.onclick=function(){left+=30;sec+=30;draw();bind()}}
+ bind();
+ tm=setInterval(function(){left--;if(left>0){if(!skipOk)beep(600,.08)}else{stopT();beep(900,.4);vib([200,100,200]);done(false);return}draw();bind()},1000)}
+function nav(){var t=[['home','Heute'],['hist','Verlauf'],['info','Wissen'],['set','Profil']];
+ $('#nav').innerHTML=S.p&&!run?t.map(function(x){return'<button data-v="'+x[0]+'" class="'+(V===x[0]?'on':'')+'">'+x[1]+'</button>'}).join(''):'';
+ [].forEach.call(document.querySelectorAll('#nav button'),function(b){b.onclick=function(){V=b.dataset.v;render()}})}
+function render(){nav();var a=$('#app');
+ if(!S.p){a.innerHTML=onboard();bindOnboard();return}
+ if(run){a.innerHTML=runView();bindRun();return}
+ a.innerHTML=({home:home,hist:hist,info:info,set:settings})[V]();
+ if(V==='home')bindHome();if(V==='set')bindSet()}
+function onboard(){return'<h1>Klimmzug-Coach</h1><p class="mut">Ohne Werbung, ohne Konto. Der Plan passt sich an dein Alter, dein Level und dein Feedback an. Alles bleibt auf deinem Gerät.</p><div class="card">'+form({age:30,max:0,freq:3,grip:'unter'})+'<button class="pri" id="go" style="margin-top:16px">Los geht’s</button></div>'}
+function form(d){return'<label>Alter</label><input id="age" type="number" inputmode="numeric" min="14" max="90" value="'+d.age+'"><label>Klimmzüge am Stück (sauber, volle Bewegung)</label><input id="max" type="number" inputmode="numeric" min="0" max="40" value="'+d.max+'"><p class="mut">Bei 0 starten wir mit Negativen, Hängen und Hilfe vom Hocker.</p><label>Trainingstage pro Woche</label><select id="freq"><option value="3"'+(d.freq==3?' selected':'')+'>3 (empfohlen zum Start)</option><option value="4"'+(d.freq==4?' selected':'')+'>4</option></select><label>Griffart</label><select id="grip">'+Object.keys(GRIPS).map(function(k){return'<option value="'+k+'"'+(d.grip===k?' selected':'')+'>'+GRIPS[k]+'</option>'}).join('')+'</select>'}
+function readForm(){return{age:+$('#age').value||30,max:Math.max(0,+$('#max').value||0),freq:+$('#freq').value,grip:$('#grip').value}}
+function bindOnboard(){$('#go').onclick=function(){var f=readForm();S.p=Object.assign(f,initPlan(f.max));save();render()}}
+function gripTip(){var g=S.p.grip,m=S.p.max;
+ if(g==='unter')return'Der Untergriff ist der leichteste, weil der Bizeps stark mithilft. Ideal zum Einstieg. Sobald du 5 saubere Wiederholungen schaffst, wechsle im Wechsel auf Neutral- oder Obergriff.';
+ if(g==='neutral')return'Der Neutralgriff ist gelenkschonend für Schultern und Ellbogen und eine gute Allround-Wahl. Passt oft nur an Stangen mit Parallelgriffen.';
+ if(g==='ober')return'Der Obergriff fordert den breiten Rückenmuskel stärker, ist aber schwerer. Starte hier lieber mit Negativen, bevor du volle Wiederholungen versuchst.';
+ return'Sehr weite Griffe belasten die Schulter stärker und verkürzen den Bewegungsweg. Für mehr Rückenkraft sind sie nicht zwingend besser. Schulterbreit reicht.'}
+function home(){var p=S.p,t=nextType(),dl=isDeload(),last=S.h[S.h.length-1],hrs=last?(Date.now()-last.ts)/36e5:999;
+ var st=build(t,dl),rest=p.age>=50?150:120;
+ var wk=S.h.filter(function(x){return Date.now()-x.ts<6048e5}).length;
+ var s='<h1>Heute: '+(t==='K'?'Kraft mit Negativen':'Technik und Griffkraft')+'</h1><p class="mut">Diese Woche: '+wk+' von '+p.freq+' Einheiten'+(dl?' · <b>Entlastungseinheit</b>':'')+'</p>';
+ if(hrs<40)s+='<div class="card warn">Dein letztes Training ist erst '+Math.round(hrs)+' Std. her. Sehnen und Muskeln brauchen etwa 48 Std. Heute ist eher Pausentag.</div>';
+ if(dl)s+='<div class="card">Entlastung: Weniger Umfang, damit sich der Körper erholt und stärker wird. Das ist Teil des Plans.</div>';
+ s+='<div class="card"><b>Warm-up (3 Min.)</b><p class="mut">Arm- und Schulterkreisen, 10 Schulterblatt-Züge, 20 s locker hängen.</p></div>';
+ s+='<div class="card"><b>'+st.length+' Sätze</b><p class="mut">Pause zwischen den Sätzen: '+(t==='K'?rest:'60–90')+' s. Qualität vor Quantität, immer 1–2 saubere Wiederholungen in Reserve.</p>'+uniq(st).map(function(x){return'<p>• '+x.n+': '+x.d+'</p>'}).join('')+'</div>';
+ s+='<div class="card"><b>Dein Griff</b><p class="mut">'+gripTip()+'</p></div>';
+ return s+'<button class="pri" id="start">Training starten</button>'}
+function uniq(a){var seen={};return a.filter(function(x){if(seen[x.n])return false;seen[x.n]=1;return true})}
+function bindHome(){$('#start').onclick=function(){var t=nextType(),dl=isDeload();run={type:t,dl:dl,steps:build(t,dl),i:0,resting:false};render()}}
+function runView(){var s=run.steps[run.i],n=run.steps.length;
+ if(run.fin)return'<h1>Geschafft!</h1><p>Wie war das Training?</p><button class="row" data-fb="easy">Zu leicht. Ich hätte mehr geschafft.</button><button class="row" data-fb="ok">Genau richtig. Anstrengend, aber sauber.</button><button class="row" data-fb="hard">Zu schwer. Technik hat gelitten.</button><p class="mut">Dein Feedback bestimmt das nächste Training.</p>';
+ if(run.resting)return'<h1>Pause</h1><div class="card ov" id="ov"></div><p class="mut">Nächster Satz: '+run.steps[run.i].n+'</p>';
+ return'<p class="mut">Satz '+(run.i+1)+' von '+n+'</p><div class="bar"><i style="width:'+(100*run.i/n)+'%"></i></div><h1>'+s.n+'</h1><div class="card">'+s.d+'</div><div id="ov" class="card ov" style="display:'+(s.t?'block':'none')+'">'+(s.t?'<button class="pri" id="tmr">'+(s.k==='hang'?'Hängen starten ('+s.t+' s)':'Negativ-Takt starten ('+s.t+' s)')+'</button>':'')+'</div><button class="pri" id="done">Satz fertig</button><button class="row" id="quit" style="margin-top:12px">Training abbrechen</button>'}
+function bindRun(){
+ if(run.fin){[].forEach.call(document.querySelectorAll('[data-fb]'),function(b){b.onclick=function(){finish(b.dataset.fb)}});return}
+ if(run.resting){countdown(run.steps[run.i-1].r,'Pause',function(){run.resting=false;render()},true);return}
+ var s=run.steps[run.i];
+ if($('#tmr'))$('#tmr').onclick=function(){countdown(s.t,s.k==='hang'?'Hängen':'Langsam ablassen',function(){render()},false)};
+ $('#done').onclick=function(){stopT();run.i++;if(run.i>=run.steps.length){run.fin=true}else run.resting=true;render()};
+ $('#quit').onclick=function(){stopT();run=null;render()}}
+function finish(fb){var p=S.p,dl=run.dl,t=run.type;
+ if(!dl){var up=fb==='easy'||(fb==='ok'&&p.ok>=1);
+  if(fb==='ok')p.ok=(p.ok||0)+1;else p.ok=0;
+  if(up){p.ok=0;
+   if(t==='K'){var n=p.neg;if(n.reps<5)n.reps++;else if(n.sets<5)n.sets++;else if(n.secs<8)n.secs++}
+   else{p.tech.hang=Math.min(45,p.tech.hang+5);p.tech.assist=Math.min(10,p.tech.assist+1)}}
+  if(fb==='hard'){
+   if(t==='K'){p.neg.reps=Math.max(1,p.neg.reps-1)}
+   else{p.tech.hang=Math.max(10,p.tech.hang-5);p.tech.assist=Math.max(2,p.tech.assist-1)}}}
+ S.h.push({ts:Date.now(),type:t,fb:fb,dl:dl,sets:run.steps.length,grip:p.grip});save();run=null;V='hist';render()}
+function hist(){var h=S.h.slice().reverse();
+ var s='<h1>Verlauf</h1><p class="mut">'+S.h.length+' Einheiten insgesamt</p>';
+ if(!h.length)return s+'<div class="card">Noch nichts hier. Dein erstes Training erscheint nach dem Abschluss.</div>';
+ var FB={easy:'zu leicht',ok:'genau richtig',hard:'zu schwer'};
+ s+=h.map(function(x){return'<div class="card"><b>'+new Date(x.ts).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})+'</b> · '+(x.type==='K'?'Kraft':'Technik')+(x.dl?' (Entlastung)':'')+'<br><span class="mut">'+x.sets+' Sätze · Gefühl: '+FB[x.fb]+'</span></div>'}).join('');
+ var n=S.p.neg;return s+'<div class="card"><b>Aktuelles Niveau</b><p class="mut">Negative: '+n.sets+' × '+n.reps+' Wdh., '+n.secs+' s Ablassen<br>Hängen: '+S.p.tech.hang+' s</p>'+(S.h.length>=8&&S.h.length%8<2?'<p class="warn">Zeit für einen neuen Test: Wie viele Klimmzüge schaffst du jetzt? Trag es im Profil ein.</p>':'')+'</div>'}
+function info(){return'<h1>Wissen</h1>'+
+'<details open><summary>Warum Negative?</summary><p>Beim Ablassen schaffst du mehr Last als beim Hochziehen. Exzentrisches Training baut nachweislich Kraft auf und ist der Standardweg zum ersten Klimmzug. 3–5 Sekunden Ablassen sind der Richtwert.</p></details>'+
+'<details><summary>Wie oft und wie hart?</summary><p>Sportwissenschaftliche Empfehlungen (z. B. ACSM) nennen 2–3 Einheiten pro Muskelgruppe und Woche, mit allmählich steigender Belastung. Sätze bleiben 1–2 Wiederholungen vor dem Muskelversagen. Alle 3 Wochen gibt es eine leichtere Einheit zur Erholung.</p></details>'+
+'<details><summary>Pausen und Alter</summary><p>Für Kraft sind 2–3 Minuten Pause sinnvoll. Ab etwa 50 plant die App etwas längere Pausen ein. Sehnen passen sich langsamer an als Muskeln, deshalb zählen Geduld und die 48 Stunden Abstand.</p></details>'+
+'<details><summary>Welcher Griff?</summary><p><b>Untergriff schmal:</b> am leichtesten, viel Bizeps, guter Start.<br><b>Neutral:</b> schonend für Gelenke.<br><b>Obergriff schulterbreit:</b> der klassische Klimmzug mit viel Rücken.<br><b>Weit:</b> schwerer, mehr Schulterstress, nicht unbedingt mehr Rückenwirkung. Wechsle die Griffe mit der Zeit ab.</p></details>'+
+'<details><summary>Türrahmen-Stange und Sicherheit</summary><p>Prüfe vor jedem Training, ob die Stange fest sitzt. Steig kontrolliert vom Hocker ab. Bei stechenden Schmerzen in Schulter, Ellbogen oder Brust brich ab. Bei Vorerkrankungen sprich vorher mit deinem Arzt. Diese App ersetzt keine medizinische Beratung.</p></details>'}
+function settings(){var p=S.p;return'<h1>Profil</h1><div class="card">'+form(p)+'<button class="pri" id="sv" style="margin-top:16px">Speichern</button></div><div class="card"><b>Plan zurücksetzen</b><p class="mut">Berechnet den Startplan aus deinem Level neu. Dein Verlauf bleibt.</p><button id="rs">Plan neu berechnen</button></div><div class="card"><button id="wipe">Alle Daten löschen</button></div>'}
+function bindSet(){$('#sv').onclick=function(){var f=readForm();var re=f.max!==S.p.max;Object.assign(S.p,f);if(re)Object.assign(S.p,initPlan(f.max));save();V='home';render()};
+ $('#rs').onclick=function(){Object.assign(S.p,initPlan(S.p.max));save();V='home';render()};
+ $('#wipe').onclick=function(){if(confirm('Wirklich alles löschen?')){S={p:null,h:[]};save();render()}}}
+render();
+</script>
+</body>
+</html>
